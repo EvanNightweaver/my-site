@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>汹涌而来的AI浪潮，我们将以何种姿态面对</title>
+  <meta name="description" content="从1950年图灵测试、两次AI寒冬到深度学习与大模型普及，梳理七十多年AI历程；结合国内7亿用户、应用泛滥与声音克隆等现实，聊聊如何把AI当参谋而不是替自己思考。" />
+  <style>
+    /* ===================================================================
+         CSS 分六层，从上到下读：
+         ① 全局基础 → ② 通用工具类 → ③ 布局容器 → ④ 正文排版 → ⑤ lead 横幅 → ⑤b 交互组件 → ⑥ 响应式
+         加新样式先问自己"这是哪一层"，插到对应段落里就行。
+         =================================================================== */
+
+    /* ================= ① 全局基础（变量 + reset + 标签默认） ================= */
+    /* 变量 = 给数值起个名字。改这里的数，全页跟着变，不用满文件找。 */
+    :root {
+      /* ---- 尺寸 ---- */
+      --page-width: 1200px;
+      /* 整页版心。将来左边放目录，整个版心用这个宽度 */
+      --content-width: 900px;
+      /* 正文列宽。决定一行放多少字，想更宽/更窄改这里 */
+      --sidebar-width: 260px;
+      /* 预留：左侧目录宽度（现在没用上） */
+      --gap: 30px;
+      /* 卡片之间的间距，也是将来目录和正文的距离 */
+      --fs-base: 16px;
+      /* 正文字号。觉得小就改成 17px 试试 */
+
+      /* ---- 配色（暗金系） ---- */
+      --accent: #e29f0e;
+      /* 主色：标题竖条、高亮、表头下边框 */
+      --accent-deep: #c88f0c;
+      /* 深一点：按钮、链接 */
+      --accent-dark: #a8750a;
+      /* 最深：鼠标悬浮时 */
+      --accent-tint: #fdf8ec;
+      /* 极浅底色：提示框、表格行高亮 */
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      /* 宽度包含边框和内边距，算尺寸不踩坑 */
+    }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background-color: #f4f7f6;
+      color: #333;
+      font-size: var(--fs-base);
+      /* 正文字号统一在 ① 的变量里改 */
+      line-height: 1.8;
+      margin: 0;
+      padding: 30px 20px 60px;
+      /* 上 左右 下；用 padding 比 margin 稳 */
+    }
+
+    h1 {
+      font-family: SimHei, "Microsoft YaHei", sans-serif;
+      font-size: 50px;
+      line-height: 1.3;
+      color: #333;
+      text-align: center;
+    }
+
+    h2 {
+      font-family: SimHei, "Microsoft YaHei", sans-serif;
+      font-size: 24px;
+      line-height: 1.4;
+      color: #333;
+    }
+
+    h3 {
+      font-family: SimHei, "Microsoft YaHei", sans-serif;
+      font-size: 19px;
+      line-height: 1.5;
+      color: #444;
+    }
+
+    p {
+      margin: 0 0 1em;
+      /* 段间距统一交给这里，别再逐段写 */
+    }
+
+    li {
+      /* 无序 / 有序列表项 */
+      list-style-position: inside;
+      /* 圆点或序号往内缩 */
+      margin: 10px 0;
+      /* 字号不写，自动跟正文走 */
+    }
+
+    a {
+      color: var(--accent-deep);
+    }
+
+    img {
+      max-width: 100%;
+      /* 任何图都不会撑破容器 */
+      height: auto;
+    }
+
+    /* ================= ② 通用工具类（不带 .my-card 前缀，哪都能用） ================= */
+    .meta-info {
+      /* 元信息行：日期 / 作者 / 标签 */
+      text-align: center;
+      color: #666;
+      font-size: 18px;
+      margin: 8px 0 0;
+    }
+
+    .divider {
+      /* 分隔线 */
+      border: 0;
+      border-top: 1px solid #e6e6e6;
+      margin: 20px auto 30px;
+    }
+
+    .highlight {
+      /* 暗金高亮：可挂文字，也可挂 ul */
+      color: var(--accent);
+    }
+
+    .note {
+      /* 提示框：用来放"停产不参与对比"这类注记 */
+      background-color: var(--accent-tint);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      padding: 12px 16px;
+      margin: 20px 0;
+      font-size: 15px;
+      color: #6b5b3e;
+    }
+
+    .table-scroll {
+      /* 表格横向滚动外壳：手机上必用 */
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    .table-scroll table {
+      margin: 0;
+      min-width: 560px;
+      /* 小于这个宽度就横向滑动，不挤压列 */
+    }
+
+    /* ================= ③ 布局容器（只管宽度和居中） =================
+         正文列 900px 居中；左侧目录是 position:fixed 悬浮卡，
+         不占文档流，窄屏（<1500px）直接隐藏，正文布局完全不用动。 */
+    .page-head {
+      /* 页头：标题 + 元信息 + 分隔线 */
+      max-width: var(--content-width);
+      margin: 0 auto;
+    }
+
+    .page-head h1 {
+      margin: 0;
+    }
+
+    .container {
+      /* 正文列：宽度由变量控制 */
+      width: 100%;
+      max-width: var(--content-width);
+      margin: 0 auto;
+    }
+
+    .my-card {
+      /* 正文卡片 */
+      width: 100%;
+      /* 宽度交给 .container，卡片只负责长相 */
+      background-color: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 30px;
+      margin-bottom: var(--gap);
+      /* 卡片之间留空隙 */
+    }
+
+    /* ================= ④ 正文排版（全部以 .my-card 开头，只卡片内部生效） ================= */
+    /* ---- 标题 ---- */
+    .my-card h2 {
+      margin: 0 0 20px;
+      padding-left: 12px;
+      border-left: 4px solid var(--accent);
+      /* 标题左侧暗金竖条，不喜欢删这两行 */
+    }
+
+    .my-card h3 {
+      /* 卡片里的三级小标题 */
+      margin: 26px 0 12px;
+    }
+
+    /* ---- 段落 ---- */
+    .my-card p {
+      text-align: left;
+      text-indent: 2em;
+      /* 首行缩进两个字 */
+      line-height: 1.8;
+      color: #333;
+      margin: 0 0 1em;
+    }
+
+    .my-card>*:last-child {
+      /* 卡片里最后一个元素不留底部空白 */
+      margin-bottom: 0;
+    }
+
+    /* ---- 列表 ---- */
+    .my-card ul,
+    .my-card ol {
+      margin: 0 0 1.2em;
+    }
+
+    .my-card li {
+      line-height: 1.8;
+      /* 字号跟正文继承，不再单独写死 */
+    }
+
+    /* ---- 行内元素 ---- */
+    .my-card a {
+      /* 正文里的链接：暗金 + 细下划线 */
+      color: var(--accent-deep);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(200, 143, 12, 0.35);
+      transition: color 0.25s, border-color 0.25s;
+    }
+
+    .my-card a:hover {
+      color: var(--accent-dark);
+      border-bottom-color: var(--accent-dark);
+    }
+
+    /* ---- 引用块 ---- */
+    .my-card blockquote {
+      margin: 20px 0;
+      padding: 4px 0 4px 16px;
+      border-left: 3px solid #e0e0e0;
+      color: #666;
+    }
+
+    .my-card blockquote p {
+      text-indent: 0;
+      /* 引用块里不缩进 */
+    }
+
+    /* ---- 卡片内分隔线 ---- */
+    .my-card hr {
+      border: 0;
+      border-top: 1px dashed #e6e6e6;
+      margin: 26px 0;
+    }
+
+    /* ---- 表格（参数对比用） ---- */
+    .my-card table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .my-card th,
+    .my-card td {
+      padding: 10px 12px;
+      border: 1px solid #e8e8e8;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .my-card thead th {
+      /* 表头：浅灰底 + 暗金下边框 */
+      background-color: #f8f9fa;
+      font-weight: 700;
+      color: #333;
+      border-bottom: 2px solid var(--accent);
+      white-space: nowrap;
+      /* 表头不换行 */
+    }
+
+    .my-card tbody tr:nth-child(even) {
+      background-color: #fafafa;
+      /* 斑马纹，长表不串行 */
+    }
+
+    .my-card tbody tr:hover {
+      background-color: var(--accent-tint);
+      /* 鼠标扫过整行高亮 */
+    }
+
+    .my-card td.num {
+      /* 数字列：等宽数字，纵向对齐 */
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---- 插图 ---- */
+    .my-figure {
+      /* 图 + 图名 的整块容器 */
+      margin: 24px 0;
+      text-align: center;
+    }
+
+    .my-figure img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      /* 不再用 height:100% + cover，避免裁掉整张图 */
+      margin: 0 auto;
+    }
+
+    .my-figure figcaption {
+      /* 图名 */
+      margin-top: 8px;
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      font-size: 14px;
+      font-style: italic;
+      color: #666;
+    }
+
+    /* ================= ⑤ 组件：lead 横幅（及内部子元素） ================= */
+    .lead-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background-color: #f8f9fa;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      max-width: var(--content-width);
+      /* 和正文列同宽 */
+      margin: 0 auto var(--gap);
+    }
+
+    .banner-logo img {
+      /* 左侧 Logo */
+      height: 50px;
+      width: auto;
+      display: block;
+    }
+
+    .banner-title {
+      /* 中间标题 */
+      flex: 1;
+      /* 占满剩余空间 */
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      transition: color 0.3s;
+    }
+
+    .banner-title:hover {
+      color: var(--accent-deep);
+      /* 悬浮变暗金 */
+    }
+
+    .banner-action .btn {
+      /* 右侧按钮 */
+      display: inline-block;
+      padding: 8px 20px;
+      background-color: var(--accent-deep);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 4px;
+      font-size: 14px;
+      white-space: nowrap;
+      transition: background-color 0.3s;
+    }
+
+    .banner-action .btn:hover {
+      background-color: var(--accent-dark);
+    }
+
+    /* ================= ⑤b 交互组件（总结卡 / 文末按钮 / 回顶部 / 签名） ================= */
+    html {
+      scroll-behavior: smooth;
+      /* 锚点跳转带平滑滚动，「感兴趣」按钮靠它 */
+    }
+
+    .btn:focus-visible,
+    .act-btn:focus-visible,
+    #back-top:focus-visible {
+      /* 键盘焦点圈：换成暗金细边，替代浏览器默认黑框 */
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ---- 全文总结卡：深底金字，和正文白卡区分开 ---- */
+    .summary-card {
+      background: linear-gradient(145deg, #2a2314 0%, #1c170d 100%);
+      border: 1px solid rgba(226, 159, 14, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+      margin-bottom: var(--gap);
+      color: #cfc3a8;
+    }
+
+    .summary-card .sum-tag {
+      /* 顶部小字标签 */
+      text-indent: 0;
+      margin: 0 0 6px;
+      font-size: 13px;
+      letter-spacing: 0.35em;
+      color: rgba(226, 159, 14, 0.75);
+    }
+
+    .summary-card h2 {
+      margin: 0 0 18px;
+      padding-left: 12px;
+      border-left: 4px solid var(--accent);
+      color: #f2e7cd;
+    }
+
+    .summary-card h2 .sum-word {
+      /* 「总结」两个字：金色强调 */
+      color: var(--accent);
+    }
+
+    .summary-card p {
+      text-indent: 0;
+      color: #cfc3a8;
+    }
+
+    .summary-card li {
+      color: #cfc3a8;
+      line-height: 1.9;
+    }
+
+    .summary-card li b {
+      color: var(--accent);
+    }
+
+    /* ---- 文末互动按钮：喜欢 / 收藏 / 分享 ---- */
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .act-btn {
+      cursor: pointer;
+      padding: 8px 20px;
+      border: 1px solid rgba(226, 159, 14, 0.55);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 15px;
+      font-family: inherit;
+      line-height: 1.6;
+      transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+    }
+
+    .act-btn:hover {
+      background: rgba(226, 159, 14, 0.15);
+      border-color: var(--accent);
+    }
+
+    .act-btn .heart {
+      /* 小红心：点亮时放大变红 */
+      display: inline-block;
+      transition: transform 0.25s, color 0.25s;
+    }
+
+    .act-btn.liked .heart {
+      color: #e0245e;
+      transform: scale(1.3);
+    }
+
+    .act-btn.liked {
+      border-color: rgba(224, 36, 94, 0.6);
+      color: #e0245e;
+    }
+
+    .act-btn.saved {
+      /* 收藏后的状态：实心星 + 变色 */
+      color: var(--accent-deep);
+      border-color: var(--accent-deep);
+    }
+
+    /* ---- 回到顶部：右侧悬浮钮，箭头 + TOP 竖排 ---- */
+    #back-top {
+      position: fixed;
+      right: 26px;
+      bottom: 40px;
+      z-index: 99;
+      width: 54px;
+      height: 58px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-deep);
+      background: #fff;
+      color: var(--accent-deep);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, background-color 0.25s, color 0.25s;
+    }
+
+    #back-top .top-arrow {
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    #back-top .top-word {
+      font-size: 12px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    #back-top.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #back-top:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* ---- 页面签名 ---- */
+    .site-footer {
+      max-width: var(--content-width);
+      margin: 46px auto 0;
+      text-align: center;
+      color: #999;
+      font-size: 14px;
+    }
+
+    .site-footer img {
+      width: 200px;
+      display: block;
+      margin: 0 auto 12px;
+    }
+
+    .site-footer a {
+      color: var(--accent-deep);
+    }
+
+    /* ---- 文章目录：窄屏/手机 = 折叠卡片；宽屏（≥1500px）= 左侧悬浮 ---- */
+    .toc {
+      max-width: var(--content-width);
+      margin: 0 auto var(--gap);
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 4px 18px;
+    }
+
+    .toc summary.toc-title {
+      /* 折叠条：窄屏点击它展开 / 收起 */
+      cursor: pointer;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: bold;
+      list-style: none;
+      /* 去掉 details 自带的三角标 */
+    }
+
+    .toc summary.toc-title::-webkit-details-marker {
+      display: none;
+    }
+
+    .toc .toc-hint {
+      /* 「（点击展开 / 收起）」小字提示，宽屏下随折叠条一起隐藏 */
+      font-size: 12px;
+      font-weight: normal;
+      color: #999;
+    }
+
+    .toc ul {
+      list-style: none;
+      margin: 0 0 10px;
+      padding: 0;
+    }
+
+    .toc a {
+      display: block;
+      padding: 6px 10px;
+      border-left: 2px solid transparent;
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.6;
+      /* 字色不设，跟随页面默认黑色 */
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .toc a:hover {
+      border-left-color: var(--accent);
+    }
+
+    .toc li.toc-sub a {
+      /* 子级：只靠缩进和小一号区分层级，不用灰色 */
+      padding-left: 26px;
+      font-size: 13px;
+    }
+
+    .toc a.active {
+      /* 滚动高亮：当前读到的章节 */
+      border-left-color: var(--accent);
+      background: rgba(226, 159, 14, 0.08);
+      font-weight: bold;
+    }
+
+    @media (min-width: 1500px) {
+      .toc {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        /* 左边缘 = 左边距正中：左边距 300px - 目录 260px - 留 20px 缝 */
+        left: calc((100vw - var(--content-width)) / 2 - var(--sidebar-width) - 20px);
+        width: var(--sidebar-width);
+        max-height: 80vh;
+        overflow-y: auto;
+        margin: 0;
+        padding: 14px 16px;
+      }
+
+      .toc summary.toc-title {
+        /* 宽屏目录常开，折叠条和小字提示一起隐藏 */
+        display: none;
+      }
+
+      .toc ul {
+        margin-bottom: 0;
+      }
+    }
+
+    /* 锚点跳转后，标题离视口顶部留点呼吸空间 */
+    .my-card h2[id],
+    .my-card h3[id],
+    .summary-card[id] {
+      scroll-margin-top: 24px;
+    }
+
+    /* ================= ⑥ 响应式（永远放最后） ================= */
+    @media (max-width: 768px) {
+      body {
+        padding: 18px 12px 40px;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
+
+      .meta-info {
+        font-size: 14px;
+      }
+
+      .my-card {
+        padding: 20px 16px;
+        border-radius: 10px;
+      }
+
+      .my-card h2 {
+        font-size: 20px;
+        padding-left: 10px;
+      }
+
+      .my-card th,
+      .my-card td {
+        padding: 6px 8px;
+        font-size: 13px;
+      }
+
+      .lead-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .banner-action {
+        align-self: flex-end;
+        /* 按钮靠右 */
+      }
+
+      #back-top {
+        right: 12px;
+        bottom: 20px;
+        width: 48px;
+        height: 52px;
+      }
+
+      #back-top .top-arrow {
+        font-size: 20px;
+      }
+
+      #back-top .top-word {
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 文章目录：宽屏（≥1500px）悬浮在左侧空白边距；窄屏/手机折叠成一条，
+       点击展开、跳转后自动收起。页面加载后 JS 把它挪到甄选横幅下方，宽窄屏共用同一份 HTML。 -->
+  <nav class="toc" id="toc" aria-label="文章目录">
+    <details id="toc-box" open>
+      <summary class="toc-title">目 录 <span class="toc-hint">（点击展开 / 收起）</span></summary>
+      <ul>
+      <li><a href="#sec-1">AI的前世今生</a></li>
+      <li><a href="#sec-2">深融进现实生活的AI</a></li>
+      <li class="toc-sub"><a href="#sub-1">门槛一低，势必鱼龙混杂、良莠不齐</a></li>
+      <li class="toc-sub"><a href="#sub-2">AI之与我们的利与弊</a></li>
+      <li><a href="#sec-3">更好的使用AI</a></li>
+      <li><a href="#conclusion">全文总结</a></li>
+    
+    </ul>
+    </details>
+  </nav>
+
+  <header class="page-head">
+    <h1>汹涌而来的AI浪潮，我们将以何种姿态面对</h1>
+    <div class="meta-info">
+      <span>📅 2026-12-15 </span> | <span> ✍️ 作者: NightWeaver</span> |
+      <span>🏷️ 随笔时评 </span>
+    </div>
+    <hr class="divider" />
+  </header>
+
+  <div class="lead-banner">
+    <div class="banner-logo">
+      <img src="image/mylogo.png" alt="NightWeaver 甄选" />
+    </div>
+
+    <div class="banner-title">
+      从图灵测试到大模型，七十多年AI浪潮扑面而来，我们该以何种姿态面对。
+    </div>
+
+    <div class="banner-action">
+      <a href="#conclusion" class="btn">感兴趣 ↓</a>
+    </div>
+  </div>
+
+    <div class="container">
+    <div class="my-card">
+      <h2 id="sec-1">AI的前世今生</h2>
+<p>1950 年，艾伦·图灵在《心智》杂志上发了篇论文，他动手去验证了&quot;机器能不能思考&quot;这个问题。他让人隔着电传打字机跟对面聊天，如果分不出对面是人还是机器，那么这台机器就可以被认为具有智能。后来大家都管这个叫图灵测试。</p>
+<p>1956 年夏天，麦卡锡、明斯基、香农和罗切斯特等一众大佬在美国汉诺威的达特茅斯学院开了一场会议。这场会议上也出现了“人工智能”这个词，在此后它不只是广为流传，这四个字从一份经费申请开始，成为了一门学科的起点。</p>
+<p>可惜好景不长。1957 年前后罗森布拉特做出感知机，大搞就是用一台机器模拟神经元去学习，《纽约时报》当时很兴奋，他们说海军指望这玩意儿将来能走路、说话、看东西。但十二年后的 1969 年，明斯基和派珀特合写了一本《感知机》，给感知机下了个判决书，这本书指出单层感知机连异或这类最简单的分类都做不了，于是乎得出来“神经网络没有前途”的定论。神经网络研究胎死腹中。到了1973 年，英国的莱特希尔爵士评估 AI 进展的报告，他批评的相当严厉，英国人笃信“AI研究没有前途”，随即英国政府就砍掉了大笔的AI研究经费，美国的DARPA（美国国防部高级研究计划局）也照猫画虎，将研究转向了更“实际”的项目。AI研究至此陷入了第一次低谷。</p>
+<p>到了八十年代，AI领域的研究换了条路线，他们不在搞通用智能了，而是把某个领域里专家的判断写成了一条条规则，让程序照着执行。比如当时的医疗诊断的 MYCIN、地质勘探的 PROSPECTOR、化学分析的 DENDRAL 都是六十年代末到七十年代出品，到八十年代才配上专门的 Lisp 机器做成了生意。</p>
+<p>这桩生意也没做多久。微软、个人电脑开始发力，PC的性能追上来以后，几万美元一台的 Lisp 专用机失去了优势，1987 年前后专用机就已经卖不动了，几乎成了废铁。日本投了大钱的第五代计算机计划同样宣告破产。第二次AI寒冬凛冽来袭，且比第一次更久。</p>
+<p>直到2006年，辛顿和两位合作者提出了提出了<strong>深度信念网络</strong>和<strong>逐层预训练</strong>方法。这个方法有效解决了深层神经网络训练困难的问题，使得训练更多层数的神经网络成为可能。这篇发表于《Science》的杂志也是深度学习的开山之作。这一方法也给后来2012年AlexNet的爆发以及当今的AI繁荣奠定了技术与算法基础。</p>
+<p>AlexNet，2012 年的夏天，多伦多大学的克里切夫斯基、苏茨克维和辛顿带着它参加 ImageNet 图像识别比赛以碾压态势取得冠军，后来人们开始意识到这个结果是现代深度学习时代。</p>
+<p>后面AI的发展随着时代生产力的发展变得更为迅猛。2016 年 AlphaGo 赢下李世石，2017 年 Transformer 架构出世，今天的大语言模型基本都建在这个架构上。2018 年 GPT-1推出，2022 年底 ChatGPT 上线，2023 年后国内外各家大模型百花齐放。
+AI人工智能，从1950年那篇论文到端侧推理的触手可及，跨越了七十多年的历程。</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="my-card">
+      <h2 id="sec-2">深融进现实生活的AI</h2>
+<p>不讲全球了，就国内到底有多少人在使用？于是我搜集了些数据</p>
+<p>截止到 2025 年 12 月，国内生成式人工智能用户 6.02 亿人，普及率 42.8%，比 2024 年底多了 141.7%。到 2026 年上半年，用户过 7 亿，普及率过一半。</p>
+<p><img src="image/ai-user-scale.png" alt="中国生成式 AI 用户规模与普及率对比"></p>
+<p>多年前人们根本想象不到AI会如此受人欢迎，曾经电影里的人工智能一步步走进现实。很多人包括我自己几乎都离不开AI了，生活中遇到疑问就问问网页的大语言模型，工作中的复杂流程可以用Agent的一套流程轻松解决。以前流行装App，现在流行的是调用API。AI的使用门槛的降低和普及是人们以前没预料到的。</p>
+<p>那么，我们都在用AI做什么呢？如图：</p>
+<p><img src="image/ai-usage-scenarios.png" alt="生成式 AI 使用场景与行为占比对比"></p>
+<p>再看产品应用登记，截至到 2026 年 6 月，国家网信办完成了超过 900款生成式 AI 服务的备案，上百款款应用和功能在地方完成登记；智能算力规模达到了 2185 EFLOPS（每秒百亿亿次浮点运算），同比增长 177%；人工智能核心产业规模超过 1.2 万亿元。说实话我都对这个数字没什么概念。</p>
+<p>能让我感同身受的是，不止LLM，Agent，身边能接触到的智能产品变多。能实时双语同传的AI耳机，靠残肢神经信号做动作的智能仿生手，会备课、能看学情数据、能因材施教的课堂系统，还有其他专业领域的AI专家系统。这些不仅仅是概念展示，而是已经批量投入使用。</p>
+<h3 id="sub-1">门槛一低，势必鱼龙混杂、良莠不齐</h3>
+<p>2025 年 11 月 18 日，蚂蚁上线了&quot;灵光&quot;，官方公告里介绍它是业内首个全代码生成多模态内容的助手。不用写代码，只需要用自然语言或语音把需求说清楚，就能在最快 30 秒生成一个能操作、能修改、能分享的小应用。上线第 4 天下载破 100 万，到 12 月 2 日满两周，用户已经造出 330 万个&quot;闪应用&quot;，不过大多是倒计时、待办清单、备考自测、热量记录这类零碎的东西。</p>
+<p>许愿式编程是不是就此成立，我不敢下这个结论。我能查到的是，这么多个应用里绝大多数只解决一个人自己的小麻烦，以前没人会为这种事专门找人写个程序。门槛确实低了，或许人人都能定制自己APP的时代到来了？</p>
+<p>不过，物极必反，门槛越低，开发者们开发出的应用数量越多。这导致的不好的结果就是AI应用会变得泛滥，且良莠不齐。举个例子，我经常玩游戏的steam平台，V社最近取消了2027年2月的 Steam新品节，原因无他，上架的游戏急剧增加，导致活动项目组的审核负担加重，尤其是这其中AI生成的游戏泛滥。根据 SteamDB 的统计，截至12月3日， Steam 在2026年已上架30244款新游戏。 其中12276款带有 AI使用披露，占同期新游总数的约40.6%。</p>
+<p>短期来看，AI对于开发者、用户来说有一定好处，开发者享受AI工具的便利，用户可以找到适配自己的应用。但用户们也可能会面临一个问题：成千上万款应用或游戏里，用户要费劲的去筛选那些AI生成的劣质应用、游戏，寻找到适合自己的，说的难听点无异于是屎里淘金。至少在相关部门和平台出具相应的政策和审核机制前，这种现状还无法得到改变。</p>
+<h3 id="sub-2">AI之与我们的利与弊</h3>
+<p>事物总有其两面性，先说说有利的一面吧。</p>
+<p>AI带来的积极价值，如果只盯着某一个行业去看，往往容易把它单纯的看成替代人工；但把它放到整个产业版图里，观察整个全局，会发现它真正的贡献，是把原本分散、稀缺、难以复制的专业资源和能力，变成了可以被普遍调用的基础设施。</p>
+<p>过去大多数的专业能力被少数人垄断，比如知识、经验、技能等等，这都需要长时间积累才能获得。AI一定程度上拓展了这些东西的获取渠道，把这些东西沉淀下来压缩成了随时可调用的工具，让普通人也能跨过原本够不着的门槛。同时它也替人承担了重复、机械、高耗时的部分，把人从信息搬运和体力消耗里解放出来，腾出精力去做真正需要判断力、想象力和情感投入的事。AI更深层的价值，是它扩展了人的认知边界：海量数据的处理、复杂模式的识别，这些本就超出人脑算力极限的工作，AI能给出人独自无法获得的答案和边界。</p>
+<p>某种意义上，AI是人类所有经验的一次整合和集体释放。</p>
+<p>而弊端呢，或许会有人说，AI不挺好嘛，这还能有弊端？其实，最明显的问题，当能力不再依附于具体的人，谁做的、谁负责、这是谁的就变得难以回答。然后是人的独特个性，像声音、面孔、表达方式等方面，可以被人用AI提取、复制、重组，如果没有规则的限制，会导致泛滥，且原创者无法阻止，难以去自证。所以说如果AI技术泛滥真的会成为一种无形的武器，它攻击的是人的“个性”特征。</p>
+<p>举个栗子🌰吧，我在小破站看过一个视频，一位配音演员，从2023年起发现自己的声音被大量克隆，被用于各种短视频解说，播放量甚至是上亿。而他自己真实配音的作品却被平台判定为AI，进不了流量池，收入也从月入近两万跌到巅峰期的五分之一。讽刺的是，复制品可以顺畅地进入流量池，真人却要接受机器审判，去自证“我是我，我不是AI”。</p>
+<p>这件事最让人难受的地方，最最关键的不在于是技术抢了别人的饭碗，毕竟技术替代总是有先来后到，而在于它把&quot;证明我是我&quot;这件事变成了一道几乎无解的题：声音不像其他的，没有实体，容易被剪辑、变速、微调，可识别性甚至没那么明确。而且侵权方多是零散的个人账号，甚至有的是未成年用户，删了视频换个号接着用。平台的投诉入口往往只能上传图片文字，声音侵权投诉通道尚不完善。虽然说现在已经有了声纹鉴定这种东西，但那是需要专业机构的，而且鉴定费用比较贵。</p>
+<p>这个例子也反应AI时代的现象，当AI能产出与人类几乎无差的成果时，真实反而需要额外举证，信任的成本被大幅抬高。规则滞后于技术，法律、伦理、监管都还在追赶AI发展的脚步，这段空窗期里承受代价最大的，是那些被AI剥夺“人格”的群体。</p>
+<p>AI文其实也是个鲜明的例子，原本正常的文学要素被人们看做是AI写法，骈句、排比、不是……而是……这种句式，甚至破折号，破折号好像成了AI文的明显标志，这些正常的文学元素已经被些许的扭曲，当然也不能怪读者们，滥竽充数质量低劣的AI文确实会让人难以下咽。</p>
+<p>而且，随着AI能力的进步，纯靠 AI 生成的文章也确实变得越来越多。素材、整合、排版、分发全交给了工具，发出去之前一些创作者甚至看都没看过一眼。这种文章越多，就导致读者进入平台看文章，像是在屎里淘金。</p>
+<p>还有，能力的廉价并不等于人的价值也同步提升，不要和AI一样产生幻觉了，AI的能力≠你的能力。毕竟AI工具的介入，既能使门槛降低，也会拔高奖励的基准，原本靠积累就能获得的奖励，已经被提高了阈值，以前签到获得的奖励，现在可能就变很少了。</p>
+<p>当然仅仅只是我的个人观点，不过我还是认为，AI真正考验的不是技术本身，而是我们能否在能力被无限复制的时代，仍然守住作为人不可替代的那部分。</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="my-card">
+      <h2 id="sec-3">更好的使用AI</h2>
+<p>写到这里，前面那些例子也表明，不同的人用AI ，结果都不一样。有的人用它省下时间提高效率，有的人则是在一股脑儿往Ai的池子里倒垃圾。</p>
+<p>用AI的核心，不是学会某个工具，而是完成一次身份转变：从执行者变成指挥官。</p>
+<p>我们是决策者，AI是参谋。AI擅长的是归纳海量文本、比较方案、起草初稿，它不会因为疲劳而降低速度。还有就是它本身并不懂规则，包括一些潜在或者约定俗成的条款，也不为结果负责。所以AI的输出只是个起点，产物结果还需要我们自己去抉择。只有经过你大脑的过滤、判断和筛选，AI生成的产物才能真正成为有价值的作品。</p>
+<p> 而且AI能不能帮上忙，往往取决于你能不能把事情讲明白，提示词的质量，决定你获得答案的价值。一些时候，模型还会存在幻觉、编瞎话，这不是可以彻底修复的bug，而是其架构的固有特性。所以凡是影响决策、发布或对外提交的内容，一定要在最后做好验证。</p>
+<p>然后更重要的是，守住底线。 不把个人私密信息喂给公共AI，不克隆他人的脸和声音，涉及伦理、金钱、法律、健康的判断，必须由自己做最终裁决并承担责任。</p>
+<p> 最后一点，希望我们不要停止思考， 因为AI会制造&quot;你已经懂了&quot;的假象，它的产物不是我们的独立思想的结果。别让大脑因为它而退化。</p>
+<p>  <strong>“我思故我在。”</strong> 笛卡尔几百年前就坚持着思考对于人的意义，人和机器的区别就是在于人可以思考，而思考也是确认自我存在的最根本方式。</p>
+<p>工具在不断演变，但人的思考和判断不会被取代。真正值得我们担心的，不是AI太强演变成了智械危机，而是我们自己停止了进化。</p>
+    </div>
+  </div>
+
+<!-- 全文总结 -->
+  <div class="container">
+    <div class="summary-card" id="conclusion">
+      <p class="sum-tag">S U M M A R Y</p>
+      <h2>全文<span class="sum-word">总结</span></h2>
+      <ul>
+<li>七十多年里 AI 两度跌入寒冬：1950 年图灵测试起步、1969 年感知机被判「没前途」、1987 年前后 Lisp 专用机卖不动，直到 2006 年深度信念网络与 2012 年 AlexNet 才把深度学习推上台前。</li>
+<li>到 2026 年上半年国内生成式 AI 用户过 7 亿、普及率过半；门槛一低，应用与游戏泛滥、良莠不齐，筛选成本反而落到用户头上。</li>
+<li>AI 把稀缺的专业能力变成可调用的基础设施，但「谁做的、谁负责」变模糊，声音、面孔被复制后，真实反而需要额外举证。</li>
+<li>用 AI 的核心是从执行者变成指挥官：提示词质量决定答案价值，影响决策、发布或对外提交的内容必须自己验证；守住隐私与伦理底线，别停止思考。</li>
+      </ul>
+      <div class="card-actions">
+        <button class="act-btn" data-action="like" type="button" aria-pressed="false">
+          <span class="heart">♡</span> 喜欢
+        </button>
+        <button class="act-btn" data-action="save" type="button" aria-pressed="false">☆ 收藏这篇</button>
+        <button class="act-btn" data-action="share" type="button">↗ 分享</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页面签名 -->
+  <footer class="site-footer">
+    <img src="logo.png" alt="NightWeaver 夜语织梦 · EVAN" />
+    <p>NightWeaver · 夜语织梦　作者：Evan</p>
+    <p>2026-12-15 整理 · <a href="https://nightweaver.top/">返回首页</a></p>
+  </footer>
+
+  <!-- 回到顶部 -->
+  <button id="back-top" type="button" aria-label="回到顶部" title="回到顶部">
+    <span class="top-arrow">↑</span><span class="top-word">TOP</span>
+  </button>
+
+  <script>
+    (function () {
+      // ---- 喜欢：小红心，点亮状态存 localStorage ----
+      var LIKE_KEY = 'ai-wave-like';
+      var SAVE_KEY = 'ai-wave-save';
+      var likeBtn = document.querySelector('[data-action="like"]');
+      var saveBtn = document.querySelector('[data-action="save"]');
+      var shareBtn = document.querySelector('[data-action="share"]');
+      var topBtn = document.getElementById('back-top');
+
+      if (localStorage.getItem(LIKE_KEY) === '1') {
+        likeBtn.classList.add('liked');
+        likeBtn.querySelector('.heart').textContent = '♥';
+        likeBtn.setAttribute('aria-pressed', 'true');
+      }
+
+      if (localStorage.getItem(SAVE_KEY) === '1') {
+        saveBtn.classList.add('saved');
+        saveBtn.textContent = '★ 已收藏';
+        saveBtn.setAttribute('aria-pressed', 'true');
+      }
+
+      likeBtn.addEventListener('click', function () {
+        var on = likeBtn.classList.toggle('liked');
+        likeBtn.querySelector('.heart').textContent = on ? '♥' : '♡';
+        likeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        localStorage.setItem(LIKE_KEY, on ? '1' : '0');
+      });
+
+      saveBtn.addEventListener('click', function () {
+        var on = saveBtn.classList.toggle('saved');
+        saveBtn.textContent = on ? '★ 已收藏' : '☆ 收藏这篇';
+        saveBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        localStorage.setItem(SAVE_KEY, on ? '1' : '0');
+      });
+
+      shareBtn.addEventListener('click', function () {
+        var url = location.href;
+        var flash = function (text) {
+          shareBtn.textContent = text;
+          setTimeout(function () { shareBtn.textContent = '↗ 分享'; }, 2000);
+        };
+        var copyLink = function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url)
+              .then(function () { flash('✓ 已复制链接'); })
+              .catch(function () { legacyCopy(); });
+          } else {
+            legacyCopy();
+          }
+        };
+        // 兜底：clipboard API 不可用时（file:// 或老浏览器）；本地双击验证时走这条
+        var legacyCopy = function () {
+          var tmp = document.createElement('textarea');
+          tmp.value = url;
+          tmp.style.position = 'fixed';
+          tmp.style.opacity = '0';
+          document.body.appendChild(tmp);
+          tmp.select();
+          try { document.execCommand('copy'); flash('✓ 已复制链接'); }
+          catch (e) { flash('✗ 复制失败'); }
+          document.body.removeChild(tmp);
+        };
+        // 只复制链接，不调 navigator.share。
+        // 原因：桌面浏览器 / 内嵌 WebView 里 navigator.share 会弹出系统原生分享面板，
+        // 部分环境下是空白框且关不掉（Promise 一直 pending，既不 then 也不 catch）；
+        // 那个面板归浏览器管，网页里的 flash() 定时器碰不到它。
+        // legacyCopy() 仍作兜底：file:// 打开或老浏览器无 clipboard API 时照样能复制。
+        copyLink();
+      });
+
+      // ---- 回到顶部：滚过一屏才出现 ----
+      var toggleTop = function () {
+        topBtn.classList.toggle('show', window.scrollY > 600);
+      };
+      window.addEventListener('scroll', toggleTop, { passive: true });
+      toggleTop();
+      topBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // ---- 左侧目录：滚动时高亮当前读到的小节 ----
+      var toc = document.getElementById('toc');
+      if (toc) {
+        var tocLinks = Array.prototype.slice.call(toc.querySelectorAll('a[href^="#"]'));
+        var tocTargets = tocLinks
+          .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+          .filter(Boolean);
+
+        var updateToc = function () {
+          // 触发线 = 视口顶部往下 140px：谁在它上方，谁就是当前小节
+          var line = window.scrollY + 140;
+          var current = -1;
+          for (var i = 0; i < tocTargets.length; i++) {
+            var top = tocTargets[i].getBoundingClientRect().top + window.scrollY;
+            if (top <= line) current = i;
+          }
+          tocLinks.forEach(function (a, i) {
+            a.classList.toggle('active', i === current);
+          });
+        };
+        window.addEventListener('scroll', updateToc, { passive: true });
+        updateToc();
+
+        // ---- 宽窄屏自动切换形态：窄屏/手机折叠在横幅下方，宽屏悬浮左侧常开 ----
+        var tocBox = document.getElementById('toc-box');
+        var leadBanner = document.querySelector('.lead-banner');
+        if (leadBanner) {
+          // 挪到甄选横幅下方；宽屏目录是 fixed 悬浮，挪动不影响它
+          leadBanner.insertAdjacentElement('afterend', toc);
+        }
+        var desktopMq = window.matchMedia('(min-width: 1500px)');
+        var syncTocMode = function () {
+          tocBox.open = desktopMq.matches;
+        };
+        if (desktopMq.addEventListener) {
+          desktopMq.addEventListener('change', syncTocMode);
+        }
+        syncTocMode();
+        // 窄屏下点目录跳转后自动收起，不挡正文
+        tocLinks.forEach(function (a) {
+          a.addEventListener('click', function () {
+            if (!desktopMq.matches) tocBox.open = false;
+          });
+        });
+      }
+    })();
+  </script>
+
+</body>
+
+</html>
