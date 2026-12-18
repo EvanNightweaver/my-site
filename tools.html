@@ -2,57 +2,71 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('nw-theme');
+        if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="theme.css">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>实用工具 · Evan</title>
   <style>
     body {
       font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
-      color: #333;
-      background-color: #f7f7f8;
+      color: var(--text);
+      background-color: var(--bg);
       line-height: 1.8;
       margin: 0;
     }
     .card {
-      max-width: 640px;
-      margin: 48px auto;
-      background: #fff;
-      border: 1px solid #e5e5e5;
-      border-radius: 12px;
-      padding: 48px 40px;
+      box-sizing: border-box;
+      width: calc(100% - 24px);
+      max-width: 780px;
+      margin: clamp(-36px, -2.6vw, -28px) auto 56px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: clamp(32px, 3vw, 44px) clamp(20px, 3vw, 44px) clamp(34px, 3.2vw, 48px);
+      position: relative;
+      z-index: 1;
     }
-    header { text-align: center; }
-    h1 { font-size: 22px; color: #222; margin: 8px 0 0; }
-    .tagline { color: #888; font-size: 14px; margin-top: 4px; }
     h2 {
       font-size: 16px;
-      color: #222;
-      border-left: 3px solid #185FA5;
+      color: var(--text);
+      border-left: 3px solid var(--accent);
       padding-left: 10px;
       margin: 36px 0 12px;
     }
     ul.links { list-style: none; padding: 0; margin: 0; }
-    ul.links li { padding: 10px 0; border-bottom: 1px dashed #e5e5e5; }
-    ul.links a { color: #185FA5; font-weight: 500; text-decoration: none; }
+    ul.links li { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    ul.links a { color: var(--accent); font-weight: 500; text-decoration: none; }
     ul.links a:hover { text-decoration: underline; }
-    .desc { color: #777; font-size: 13px; margin: 2px 0 0; }
+    .desc { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
     .empty {
-      color: #aaa;
+      color: var(--muted);
       font-size: 14px;
       text-align: center;
       padding: 32px 0;
     }
-    footer { text-align: center; color: #aaa; font-size: 12px; margin-top: 40px; }
-    footer a { color: #185FA5; text-decoration: none; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 40px; }
+    footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
 
-  <div class="card">
+  <header class="hero-band">
+    <h1>实用工具</h1>
+    <p class="tagline">写给自己用的小工具和速查表</p>
+  </header>
 
-    <header>
-      <h1>实用工具</h1>
-      <p class="tagline">写给自己用的小工具和速查表</p>
-    </header>
+  <div class="card">
 
     <section>
       <h2>工具列表</h2>
@@ -73,5 +87,6 @@
 
   </div>
 
+  <script src="theme.js"></script>
 </body>
 </html>

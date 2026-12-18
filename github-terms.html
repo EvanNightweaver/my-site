@@ -2,29 +2,50 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('nw-theme');
+        if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="theme.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GitHub 高频术语表</title>
   <style>
     footer {
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--line);
   margin-top: 48px;
-  padding-top: 24px;
+  padding: 24px 16px;
+  border-radius: 16px;
   text-align: center;
-  color: #777;
+  color: var(--muted);
   font-size: 13px;
 }
 footer img { width: 180px; }
     body {
   font-family: "Microsoft YaHei", sans-serif;
-  color: #333;
+  color: var(--text);
+  background-color: var(--bg);
   line-height: 1.7;
+  margin: 0;
+  padding: 32px 20px 64px;
 }
-h1 { color: #185FA5; }
-    table { border-collapse: collapse; }
-    th, td { border: 1px solid #999; padding: 6px 10px; }
+h1 { color: var(--link); }
+h2 { color: var(--text); }
+    table { border-collapse: collapse; background: var(--card); }
+    th, td { border: 1px solid var(--line-strong); padding: 6px 10px; }
+    th { background: var(--accent-tint); color: var(--text); }
   </style>
 </head>
 <body>
-<h1>GitHub 高频术语表 · 45 词</h1>
+<header class="site-hero">
+  <h1>GitHub 高频术语表 · 45 词</h1>
+</header>
 <h2>一、界面上会看到的词（名词 / 按钮）</h2>
 <p>用法：白天在公司过一遍，晚上上 GitHub 操作时对照实物。</p>
 <p>每个词都配了"记忆点"——大多数是你今晚亲手碰过的东西，看到实物想词，看到词想实物。</p>
@@ -276,5 +297,6 @@ h1 { color: #185FA5; }
   <p>NightWeaver · 夜语织梦　作者：Evan</p>
   <p>2026-11-16 整理 · <a href="index.html">返回首页</a></p>
 </footer>
+  <script src="theme.js"></script>
 </body>
 </html>
